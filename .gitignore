@@ -1,0 +1,17 @@
+# Backend build output
+backend/build/
+build/
+cmake-build-*/
+# Runtime data (keep the folder, ignore the files)
+backend/data/*.aof
+backend/data/*.log
+# Frontend
+node_modules/
+frontend/dist/
+# Editors / OS
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
+.DS_Store
+Thumbs.db
+*.zip
