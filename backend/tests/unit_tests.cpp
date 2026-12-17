@@ -1,5 +1,6 @@
 #include "command_handler.h"
 #include "tokenizer.h"
+#include "tcp_server.h"
 
 #include <cassert>
 #include <chrono>
@@ -39,7 +40,8 @@ void coreCommandTests() {
         assert(commands.execute("EXPIRE quote nope") == "ERROR: non-integer seconds");
         assert(commands.execute("SET onlykey") == "ERROR: wrong number of arguments");
         assert(commands.execute("WAT") == "ERROR: unknown command 'WAT'");
-        assert(commands.totalCommands() == 12);
+        assert(commands.execute("QUIT") == "OK");
+        assert(commands.totalCommands() == 13);
     }
 
     std::vector<std::string> tokens;
@@ -47,6 +49,21 @@ void coreCommandTests() {
     assert(!tokenize("SET x \"unfinished", tokens, error));
     assert(error == "ERROR: unterminated quote");
     removeAof(path);
+}
+
+void lineBufferTests() {
+    LineBuffer buffer;
+    std::vector<std::string> lines;
+    assert(buffer.append("SET alpha", 9, lines));
+    assert(lines.empty()); // A command can be split across receives.
+    assert(buffer.append(" beta\r\n\nPING\n", 13, lines));
+    assert(lines.size() == 3);
+    assert(lines[0] == "SET alpha beta");
+    assert(lines[1].empty());
+    assert(lines[2] == "PING");
+
+    const std::string tooLong(LineBuffer::MaxLineBytes + 1, 'x');
+    assert(!buffer.append(tooLong.data(), tooLong.size(), lines));
 }
 
 void restartAndValueTests() {
@@ -138,6 +155,7 @@ void lazyAndSweeperTests() {
 
 int main() {
     coreCommandTests();
+    lineBufferTests();
     restartAndValueTests();
     expiredAndCorruptReplayTests();
     lazyAndSweeperTests();

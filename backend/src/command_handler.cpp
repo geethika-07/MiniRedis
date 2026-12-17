@@ -38,6 +38,10 @@ std::string CommandHandler::execute(const std::string& line) {
         if (args.size() != 1) return wrongCount();
         return "PONG";
     }
+    if (command == "QUIT") {
+        if (args.size() != 1) return wrongCount();
+        return "OK";
+    }
     if (command == "SET") {
         if (args.size() != 3) return wrongCount();
         store_.set(args[1], args[2]);
