@@ -1,0 +1,39 @@
+/* Shared colors, spacing, and type establish the dark developer-tool palette. */
+:root {
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --color-bg: #111318;
+  --color-sidebar: #17191f;
+  --color-panel: #1b1e25;
+  --color-panel-raised: #20232b;
+  --color-border: #30343d;
+  --color-text: #e8eaf0;
+  --color-muted: #9298a5;
+  --color-accent: #dc514d;
+  --color-accent-soft: rgba(220, 81, 77, .13);
+  --color-green: #47c58b;
+  --color-red: #ed6868;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 11px;
+  --font-mono: "Cascadia Code", Consolas, "SFMono-Regular", monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { min-width: 320px; min-height: 100%; margin: 0; }
+body { background: var(--color-bg); color: var(--color-text); font-size: 14px; line-height: 1.5; }
+button, input, textarea, select { color: inherit; font: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+h1, h2, p { margin-top: 0; }
+:focus-visible { outline: 2px solid #7ac8f5; outline-offset: 2px; }
+::selection { background: rgba(220, 81, 77, .35); }
