@@ -1,6 +1,7 @@
 #include "command_handler.h"
 #include "tokenizer.h"
 #include "tcp_server.h"
+#include "json_util.h"
 
 #include <cassert>
 #include <chrono>
@@ -64,6 +65,30 @@ void lineBufferTests() {
 
     const std::string tooLong(LineBuffer::MaxLineBytes + 1, 'x');
     assert(!buffer.append(tooLong.data(), tooLong.size(), lines));
+}
+
+void jsonAndQuoteTests() {
+    const std::string value = "spaces, \"quotes\", slash \\ and\nline\ttab";
+    const auto encoded = escapeJsonString(value);
+    std::map<std::string, JsonValue> fields;
+    std::string error;
+    assert(parseFlatJsonObject("{\"value\":\"" + encoded + "\",\"seconds\":60}", fields, error));
+    assert(fields.at("value").type == JsonValue::Type::String);
+    assert(fields.at("value").value == value);
+    assert(fields.at("seconds").type == JsonValue::Type::Number);
+    assert(fields.at("seconds").value == "60");
+    assert(parseFlatJsonObject("{\"unicode\":\"\\uD83D\\uDE03\"}", fields, error));
+    assert(fields.at("unicode").value == "\xF0\x9F\x98\x83");
+    assert(!parseFlatJsonObject("{\"x\":true}", fields, error));
+    assert(!parseFlatJsonObject("{\"x\":1,\"x\":2}", fields, error));
+
+    std::vector<std::string> tokens;
+    const auto line = "SET " + quoteToken("key with spaces") + " " + quoteToken(value);
+    assert(tokenize(line, tokens, error));
+    assert(tokens.size() == 3);
+    assert(tokens[0] == "SET");
+    assert(tokens[1] == "key with spaces");
+    assert(tokens[2] == value);
 }
 
 void restartAndValueTests() {
@@ -156,6 +181,7 @@ void lazyAndSweeperTests() {
 int main() {
     coreCommandTests();
     lineBufferTests();
+    jsonAndQuoteTests();
     restartAndValueTests();
     expiredAndCorruptReplayTests();
     lazyAndSweeperTests();

@@ -48,3 +48,19 @@ bool tokenize(const std::string& line, std::vector<std::string>& tokens, std::st
     if (started) tokens.push_back(token);
     return true;
 }
+
+std::string quoteToken(const std::string& value) {
+    std::string result = "\"";
+    for (char ch : value) {
+        switch (ch) {
+        case '\\': result += "\\\\"; break;
+        case '"': result += "\\\""; break;
+        case '\n': result += "\\n"; break;
+        case '\r': result += "\\r"; break;
+        case '\t': result += "\\t"; break;
+        default: result += ch; break;
+        }
+    }
+    result += '"';
+    return result;
+}

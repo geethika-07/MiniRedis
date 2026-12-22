@@ -12,6 +12,7 @@ add_library(mini_redis_core
     src/store.cpp
     src/tokenizer.cpp
     src/command_handler.cpp
+    src/json_util.cpp
     src/socket_compat.cpp
     src/tcp_server.cpp
 )
@@ -22,7 +23,12 @@ if(WIN32)
 endif()
 
 add_executable(mini_redis_server src/main.cpp)
+target_sources(mini_redis_server PRIVATE src/http_gateway.cpp)
+target_include_directories(mini_redis_server PRIVATE third_party)
 target_link_libraries(mini_redis_server PRIVATE mini_redis_core)
+if(WIN32)
+    target_compile_definitions(mini_redis_server PRIVATE _WIN32_WINNT=0x0A00)
+endif()
 
 include(CTest)
 if(BUILD_TESTING)
@@ -34,4 +40,12 @@ if(BUILD_TESTING)
     add_executable(mini_redis_tcp_integration_tests tests/tcp_integration_tests.cpp)
     target_link_libraries(mini_redis_tcp_integration_tests PRIVATE mini_redis_core)
     add_test(NAME mini_redis_tcp_integration_tests COMMAND mini_redis_tcp_integration_tests)
+
+    add_executable(mini_redis_http_lifecycle_tests tests/http_gateway_lifecycle_tests.cpp src/http_gateway.cpp)
+    target_include_directories(mini_redis_http_lifecycle_tests PRIVATE third_party)
+    target_link_libraries(mini_redis_http_lifecycle_tests PRIVATE mini_redis_core)
+    if(WIN32)
+        target_compile_definitions(mini_redis_http_lifecycle_tests PRIVATE _WIN32_WINNT=0x0A00)
+    endif()
+    add_test(NAME mini_redis_http_lifecycle_tests COMMAND mini_redis_http_lifecycle_tests)
 endif()

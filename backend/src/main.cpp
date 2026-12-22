@@ -1,4 +1,5 @@
 #include "command_handler.h"
+#include "http_gateway.h"
 #include "tcp_server.h"
 
 #include <atomic>
@@ -32,6 +33,7 @@ bool parsePort(const std::string& text, std::uint16_t& port) {
 
 int main(int argc, char* argv[]) {
     std::uint16_t port = 6380;
+    std::uint16_t httpPort = 8080;
     std::string dataFile = "data/mini-redis.aof";
     bool bindAll = false;
 
@@ -39,17 +41,20 @@ int main(int argc, char* argv[]) {
         const std::string flag = argv[i];
         if (flag == "--bind-all") {
             bindAll = true;
-        } else if (flag == "--tcp-port" || flag == "--data-file") {
+        } else if (flag == "--tcp-port" || flag == "--http-port" || flag == "--data-file") {
             if (i + 1 >= argc) {
                 std::cerr << "Missing value for " << flag << '\n';
                 return 2;
             }
             const std::string value = argv[++i];
-            if (flag == "--tcp-port") {
-                if (!parsePort(value, port)) {
-                    std::cerr << "Invalid TCP port: " << value << '\n';
+            if (flag == "--tcp-port" || flag == "--http-port") {
+                std::uint16_t parsedPort = 0;
+                if (!parsePort(value, parsedPort)) {
+                    std::cerr << "Invalid port for " << flag << ": " << value << '\n';
                     return 2;
                 }
+                if (flag == "--http-port") httpPort = parsedPort;
+                else port = parsedPort;
             } else {
                 dataFile = value;
             }
@@ -73,8 +78,16 @@ int main(int argc, char* argv[]) {
             return 1;
         }
 
+        HttpGateway gateway(commands, store, server, httpPort, dataFile);
+        if (!gateway.start(error)) {
+            std::cerr << "Unable to start HTTP gateway: " << error << '\n';
+            server.stop();
+            return 1;
+        }
+
         std::cout << "MiniRedis TCP server listening on "
                   << (bindAll ? "0.0.0.0" : "127.0.0.1") << ':' << server.port()
+                  << "; HTTP gateway on 127.0.0.1:" << gateway.port()
                   << "; data file: " << dataFile
                   << "; keys restored: " << store.keyCount()
                   << "; skipped log lines: " << store.skippedReplayLines() << std::endl;
@@ -84,6 +97,7 @@ int main(int argc, char* argv[]) {
         while (!shutdownRequested.load()) {
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
+        gateway.stop();
         server.stop();
         std::cout << "MiniRedis server stopped.\n";
         return 0;
