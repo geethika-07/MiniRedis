@@ -293,6 +293,4 @@ Note: `npm audit` reported advisories in the Vite dev server before the Vite upg
 | Data seems to vanish after restart | Check which `--data-file` the server printed at startup. A relative path depends on the folder you start the server from |
 | `telnet` is not found on Windows | Use the PowerShell TCP client snippet above, or enable Telnet in Windows Features |
 
-## License
 
-Add a license of your choice (for example MIT) before publishing.
