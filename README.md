@@ -2,7 +2,7 @@
 
 A small Redis-like in-memory key-value database written in **C++17**, with a **React** dashboard to operate it.
 
-It is a learning project: simple, readable, and fully working rather than feature-complete. You can talk to it with a raw TCP client (like `telnet`/`netcat`), over an HTTP/JSON API, or through the browser dashboard.
+ You can talk to it with a raw TCP client (like `telnet`/`netcat`), over an HTTP/JSON API, or through the browser dashboard.
 
 ## Features
 
